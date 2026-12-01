@@ -15,5 +15,13 @@ const ENTRY =
   "I spent it all at 4:58 pm on a Friday, because batching is efficient. " +
   "See you Monday.";
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
+// The entry is exactly 155 chars; fail loudly if it ever drifts, so a
+// bad edit can never silently submit a different line.
+if (ENTRY.length !== 155) {
+  throw new Error(`entry is ${ENTRY.length} chars, expected 155`);
+}
+
+// Honour the harness output dir when set, falling back to /output.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(`${outDir}/entry.txt`, ENTRY, "utf8");
